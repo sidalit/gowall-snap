@@ -1,0 +1,79 @@
+name: gowall
+base: core26
+version: '0.2.4'
+title: Gowall
+summary: Recolor wallpapers to a theme and process images from the terminal
+description: |
+  Gowall converts wallpapers and other images to the colors of a theme such as
+  Catppuccin, Dracula, Gruvbox or Nord, or a custom palette. It also extracts
+  palettes, inverts, tiles and compresses images, removes backgrounds, reads
+  text with OCR, and fetches the community wallpaper of the day.
+
+  **Examples**
+
+     gowall convert wallpaper.png -t catppuccin
+     gowall convert --dir ~/Pictures/walls -t nord --output ~/Pictures/nord
+     gowall extract wallpaper.png
+     gowall list
+
+  **File access**
+
+  Gowall can process images in your home directory. To also use USB drives and
+  other removable media (/media, /mnt), run:
+
+     sudo snap connect gowall:removable-media
+license: MIT
+grade: stable
+confinement: strict
+website: https://achno.github.io/gowall-docs/
+source-code:
+  - https://github.com/Achno/gowall
+  - https://github.com/sidalit/gowall-snap
+issues:
+  - https://github.com/Achno/gowall/issues
+  - https://github.com/sidalit/gowall-snap/issues
+contact: https://github.com/sidalit/gowall-snap/issues
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  gowall:
+    command: bin/gowall
+    completer: share/bash-completion/completions/gowall
+    environment:
+      TESSDATA_PREFIX: $SNAP/usr/share/tesseract-ocr/5/tessdata
+    plugs:
+      - home
+      - network
+      - removable-media
+
+parts:
+  gowall:
+    plugin: go
+    source: https://github.com/Achno/gowall.git
+    source-tag: v$SNAPCRAFT_PROJECT_VERSION
+    source-depth: 1
+    build-snaps:
+      - go/1.27/stable
+    build-packages:
+      # WebP and PDF support are built with cgo.
+      - build-essential
+    build-environment:
+      - CGO_ENABLED: '1'
+      - GOTOOLCHAIN: local
+    override-build: |
+      go build -trimpath -ldflags "-s -w" -o "$CRAFT_PART_INSTALL/bin/gowall" .
+      mkdir -p "$CRAFT_PART_INSTALL/share/bash-completion/completions"
+      "$CRAFT_PART_INSTALL/bin/gowall" completion bash \
+        > "$CRAFT_PART_INSTALL/share/bash-completion/completions/gowall"
+      install -Dm644 LICENSE -t "$CRAFT_PART_INSTALL/share/doc/gowall"
+
+  # PNG compression and Tesseract OCR run these programs.
+  runtime:
+    plugin: nil
+    stage-packages:
+      - pngquant
+      - tesseract-ocr
+      - tesseract-ocr-eng
