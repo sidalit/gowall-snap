@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="snap/gui/gowall.png" alt="Gowall logo" width="128" />
+
 # Gowall
 
 **Recolor wallpapers to a theme and process images from the terminal.**
