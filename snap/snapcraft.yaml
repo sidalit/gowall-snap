@@ -1,6 +1,6 @@
 name: gowall
 base: core26
-version: '0.2.4'
+version: '0.2.5'
 title: Gowall
 icon: snap/gui/gowall.png
 summary: Recolor wallpapers to a theme and process images from the terminal
